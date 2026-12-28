@@ -65,8 +65,8 @@ p{margin:0 0 8px}.try{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .c4{color:var(--c4)}
 .scope{--c4:#5fe0b4}
 .top{padding-block:14px 18px}
-nav{align-items:center}nav span{font:700 16px "Barlow Semi Condensed",Barlow,sans-serif;margin-right:2px}nav span:nth-of-type(2){margin-left:10px}
-nav button{padding:5px 9px;min-height:42px;font-size:15.5px}#n-specs{border-style:dashed}
+nav{flex-flow:column nowrap;align-items:stretch;gap:8px}nav div{max-width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}nav span{font:700 16px "Barlow Semi Condensed",Barlow,sans-serif;width:44px}
+nav button{padding:5px 8px;min-height:42px;font-size:15px}#n-specs{border-style:dashed;margin-left:auto}
 .sheet svg{max-height:385px}.scope svg{max-height:none}
 .scope text{font-family:Barlow,sans-serif}
 #etat{min-height:30px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}.mut{color:var(--mut)}
@@ -92,7 +92,7 @@ table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:600}th,
 .spec{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px 36px;padding-block:18px 22px}.spec table{font-size:15px;line-height:1.35}.spec .note{font-size:14px;margin:0;max-width:none}.spec .full{grid-column:1/-1}.spec a{color:inherit}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pan{grid-template-columns:repeat(2,minmax(0,1fr))}#rel{grid-column:1/-1;grid-row:1}}
 @media(max-width:900px){.tlp .stage,.stage.tlp,.spec{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:639px){.top{padding-top:10px}h1{margin-bottom:6px}.spec table{font-size:14px}.stage,.pan{grid-template-columns:minmax(0,1fr)}.stage{gap:8px}nav{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;margin-bottom:8px;padding:3px 16px}nav button,nav span{flex:none}
+@media(max-width:639px){.top{padding-top:10px}h1{margin-bottom:6px}.spec table{font-size:14px}.stage,.pan{grid-template-columns:minmax(0,1fr)}.stage{gap:8px}nav{gap:0;margin-inline:-16px;margin-bottom:6px;overflow:visible;padding:0}nav div{flex-wrap:nowrap;overflow-x:auto;padding:3px 16px;scrollbar-width:none;position:relative}nav button,nav span{flex:none}nav button{min-height:44px}
 .sheet{padding:6px 10px}.sheet .hd h2{font-size:18px}.stage:not(.tlp) .sheet svg{max-height:225px}.scope{padding:8px}.cards{grid-template-columns:minmax(0,1fr)}#syms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @page{size:A4 landscape;margin:7mm}
 @media print{:root{color-scheme:light!important}.top,.pan,.sum .note.web,.noprint{display:none}body{font-size:12px;line-height:1.3;print-color-adjust:exact;-webkit-print-color-adjust:exact}.w{padding:0;max-width:none}.sum{background:none;padding:0}
@@ -472,13 +472,13 @@ $('spD').innerHTML=tb([['V_F','Tension directe, diode passante','max. 1 V<br><i>
 $('spZ').innerHTML=tb([['V_Z','Tension Zener, en inverse','4,8 à 5,4 V (nom. 5,1)<br><i>I_Z = 5 mA</i>'],['I_Z','Courant inverse. Mesure à I_ZT ; limite : P_Z/V_Z','I_ZT = 5 mA<br>max. ≈ 98 mA <i>(500 mW / 5,1 V)</i>'],['r_Z','Résistance dynamique en zone Zener','max. 35 Ω <i>à 5 mA, 1 kHz</i><br>max. 550 Ω <i>à 1 mA</i>'],['P_Z','Puissance maximale dissipée','500 mW<br><i>pattes de 4 mm à 25 °C</i>'],['I_R','Courant de fuite sous V_Z','max. 0,1 µA <i>à 1 V</i>'],['V_F','Tension directe','max. 1,5 V <i>à 200 mA</i>']]);
 /* ---------- affichage ---------- */
 function draw(full){document.body.classList.toggle('tl',tl);$('scr').style.cursor='crosshair';if(!M[cur].gr)scale();if(full){controls();$('ttl').textContent=cur=='modeles'?`${st().m}. ${MOD[st().m].l}`:M[cur].t;
-  const b=c=>`<button id="n-${c}" data-m="${c}" aria-pressed="${c==cur&&!tl}">${M[c].t}</button>`,k=Object.keys(M);
-  $('nav').innerHTML=`<span>Diode</span>${k.filter(isD).map(b).join('')}<span>Zener</span>${k.filter(c=>!isD(c)).map(b).join('')}<button id="n-specs" data-m="specs" aria-pressed="${tl}">Symboles et specs</button>`}
+  const b=c=>`<button id="n-${c}" data-m="${c}" aria-pressed="${c==cur&&!tl}">${c=='filtrage'?'Filtrage':M[c].t}</button>`,k=Object.keys(M);
+  $('nav').innerHTML=`<div role="group" aria-label="Diode"><span>Diode</span>${k.filter(isD).map(b).join('')}</div><div role="group" aria-label="Diode Zener"><span>Zener</span>${k.filter(c=>!isD(c)).map(b).join('')}<button id="n-specs" data-m="specs" aria-pressed="${tl}">Symboles et specs</button></div>`}
  chbar();screen();info();
  try{localStorage.setItem(KEY,JSON.stringify({S,V,G,cur}))}catch(e){}}
 const keep=fn=>{const id=document.activeElement?.id;fn();if(id&&$(id)&&document.activeElement!=$(id))$(id).focus({preventScroll:true})};
 const go=(c,top)=>{tl=c=='specs';if(!tl)cur=c;pt=null;try{if(location.hash!='#'+c)history.replaceState(null,'','#'+c)}catch(e){/* aperçu intégré : adresse non modifiable */}keep(()=>draw(1));navto();if(top)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-const navto=()=>{const b=$('n-'+(tl?'specs':cur)),nv=$('nav');if(nv.scrollWidth>nv.clientWidth)nv.scrollLeft=b.offsetLeft-nv.offsetLeft-60};
+const navto=()=>{const b=$('n-'+(tl?'specs':cur)),nv=b.parentNode;if(nv.scrollWidth>nv.clientWidth)nv.scrollLeft=b.offsetLeft-60};
 const rescale=()=>{if(V[cur].auto){V[cur].tb=0;V[cur].vd=[0,0,0,0]}};
 document.addEventListener('input',e=>{const el=e.target,k=el.dataset.p;if(k){const li=L[PA[k][1]];put(k,li?li[+el.value]:+el.value);const v=st()[k];$('v-'+k).textContent=show(k,v);el.setAttribute('aria-valuetext',show(k,v));draw();mark(k)}});
 document.addEventListener('change',e=>{const el=e.target,v=V[cur];if(el.dataset.c){S[cur][el.dataset.c]=el.checked;rescale();keep(()=>draw(1))}
@@ -513,7 +513,7 @@ const fiche=()=>{lit=true;const card=c=>{const m=M[c],s={...G0,...m.d,...(c=='ec
 fiche();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b){S.modeles.m=+b.dataset.mod;draw(1)}});
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S){for(const c in M){Object.assign(S[c],o.S[c]);Object.assign(V[c],o.V?.[c])}Object.assign(G,o.G);if(M[o.cur])cur=o.cur}}catch(e){}
-{const c=location.hash.slice(1);if(M[c])cur=c;tl=c=='specs'}draw(1);navto();{let q=ph();addEventListener('resize',()=>{if(q!=ph()){q=ph();draw()}})}
+{const c=location.hash.slice(1);if(M[c])cur=c;tl=c=='specs'}draw(1);navto();document.fonts?.ready.then(navto);{let q=ph();addEventListener('resize',()=>{if(q!=ph()){q=ph();draw()}})}
 window.__t={sim,stats,dio,iexp,zen,M,G0,Z0,CK};
 }
 
